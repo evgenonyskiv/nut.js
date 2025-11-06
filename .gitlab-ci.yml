@@ -1,0 +1,66 @@
+stages:
+  - install
+  - build
+  - test
+  - publish
+
+.pnpm_setup: &pnpm_setup |
+  corepack enable
+  corepack prepare pnpm@8.15.2 --activate
+
+.cache_config:
+  cache:
+    key: pnpm-store
+    paths:
+      - .pnpm-store
+
+install:
+  stage: install
+  image: node:20
+  <<: *cache_config
+  before_script:
+    - *pnpm_setup
+    - echo "registry=https://registry.npmjs.org/" > .npmrc
+    - echo "always-auth=false" >> .npmrc
+  script:
+    - pnpm install --frozen-lockfile
+  artifacts:
+    paths:
+      - node_modules/
+      - .pnpm-store
+
+build:
+  stage: build
+  image: node:20
+  needs: ["install"]
+  <<: *cache_config
+  before_script:
+    - *pnpm_setup
+  script:
+    - pnpm -r run compile
+
+test:
+  stage: test
+  image: node:20
+  needs: ["install"]
+  <<: *cache_config
+  before_script:
+    - *pnpm_setup
+  script:
+    - pnpm -r test -- --runInBand
+
+publish_libnut_native:
+  stage: publish
+  image: node:20
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^libnut-native-v[0-9]+\.[0-9]+\.[0-9]+$/'
+  before_script:
+    - *pnpm_setup
+    - echo "registry=https://registry.npmjs.org/" > .npmrc
+    - echo "always-auth=true" >> .npmrc
+    - echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" >> .npmrc
+  script:
+    - pnpm install --frozen-lockfile
+    - pnpm -C native/libnut-native publish --access public --no-git-checks
+
+

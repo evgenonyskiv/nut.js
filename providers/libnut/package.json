@@ -52,6 +52,6 @@
     "@nut-tree/provider-interfaces": "workspace:*"
   },
   "peerDependencies": {
-    "@nut-tree/nut-js": "^3"
+    "@nut-tree/nut-js": "^4"
   }
 }
