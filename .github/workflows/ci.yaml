@@ -12,9 +12,7 @@ on:
 jobs:
   sonar:
     runs-on: ubuntu-latest
-    if: "!contains(github.event.head_commit.message, 'skip ci')"
-    env:
-      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+    if: "!contains(github.event.head_commit.message, 'skip ci') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)"
     steps:
       - name: Set up Git repository
         uses: actions/checkout@v3
@@ -23,13 +21,11 @@ jobs:
         with:
           node-version: 18
           registry-url: https://registry.npmjs.org/
-          token: ${{ secrets.NPM_TOKEN }}
       - name: Setup pnpm
         uses: pnpm/action-setup@v3.0.0
       - name: Install
         run: |
-          pnpm whoami
-          pnpm i
+          pnpm i --frozen-lockfile
       - name: Compile
         run: pnpm -r run compile
       - name: Clean coverage report
@@ -51,8 +47,6 @@ jobs:
   test:
     needs:
       - sonar
-    env:
-      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
     strategy:
       matrix:
         os: [ windows-latest, macos-latest ]
@@ -66,11 +60,10 @@ jobs:
         with:
           node-version: ${{matrix.node}}
           registry-url: https://registry.npmjs.org/
-          token: ${{ secrets.NPM_TOKEN }}
       - name: Setup pnpm
         uses: pnpm/action-setup@v3.0.0
       - name: Install
-        run: pnpm i
+        run: pnpm i --frozen-lockfile
       - name: Compile
         run: pnpm run compile
       - name: Generate coverage report
