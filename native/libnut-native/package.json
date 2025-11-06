@@ -1,0 +1,39 @@
+{
+  "name": "@evgenonyskiv/libnut-native",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Example native addon with prebuilds (replace with real libnut implementation)",
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "binding.gyp",
+    "src",
+    "prebuilds"
+  ],
+  "scripts": {
+    "clean": "rimraf build prebuilds",
+    "build:native": "node-gyp rebuild",
+    "prebuild:node": "prebuildify -t 18.0.0 -t 20.0.0 -t 22.0.0",
+    "prebuild:electron": "prebuildify -r electron -t 29.0.0 -t 30.0.0 -t 31.0.0 -t 32.1.2",
+    "prebuild": "pnpm run prebuild:node && pnpm run prebuild:electron",
+    "prepack": "pnpm run clean && pnpm run prebuild",
+    "postinstall": "prebuild-install || node-gyp rebuild"
+  },
+  "gypfile": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "os": ["darwin", "linux", "win32"],
+  "cpu": ["x64", "arm64"],
+  "dependencies": {
+    "prebuild-install": "^7.1.2",
+    "node-gyp-build": "^4.8.0"
+  },
+  "devDependencies": {
+    "node-gyp": "^10.2.0",
+    "prebuildify": "^6.0.1",
+    "rimraf": "^5.0.5"
+  }
+}
+
+
